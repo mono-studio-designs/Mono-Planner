@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#201e1e">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pristine Year 2027</title>
+<style>
+:root{--bg:#201e1e;--ink:#f4f3f0;--soft:#8a8786;--line:#413e3e;--chip:#2c2929}
+body.light{--bg:#fcfcfa;--ink:#201e1e;--soft:#8d8a88;--line:#dddbd7;--chip:#eeede9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.3 "Helvetica Neue",Helvetica,"Inter",Arial,sans-serif;letter-spacing:-.005em;accent-color:var(--ink)}
+header,main{max-width:1200px;margin:auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+h1,h2,h3,#left{margin:0 0 14px;font-weight:500;letter-spacing:-.02em}
+h1{font-size:14px;margin:0;background:var(--chip);padding:7px 12px}
+h2{font-size:clamp(26px,4vw,40px);line-height:1.05}
+h3{font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+button,.file{font:inherit;line-height:1.3;border:0;border-radius:0;background:var(--chip);color:var(--soft);padding:7px 12px;cursor:pointer}
+button:hover,.file:hover,button.on{color:var(--ink)}
+button.on{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,.file:focus-within{outline:1px solid var(--ink)}
+.card{border-top:1px solid var(--line);padding:14px 0 36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px}
+textarea,input,select{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;width:100%}
+select option{background:var(--bg)}
+textarea:focus,input:focus,select:focus{outline:0;border-color:var(--ink)}
+::placeholder{color:var(--soft)}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{appearance:none;width:13px;height:13px;flex:none;padding:0;border:1px solid var(--soft);cursor:pointer}
+input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+input[type=checkbox]:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+input[type=checkbox]:checked+input{color:var(--soft);text-decoration:line-through}
+label{display:block;color:var(--soft);font-size:12px;margin:14px 0 2px}
+.row{display:flex;gap:10px;align-items:center;margin:4px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal b{font-size:11px;color:var(--soft);font-weight:500}
+.cal button{padding:7px 0;background:transparent;color:var(--ink)}
+.cal button.note{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:4px;text-align:center;font-weight:500;color:var(--soft)}
+td:first-child{text-align:left;min-width:180px}
+td input:not([type=checkbox]){border:0}
+blockquote{margin:0;max-width:24em;font-size:clamp(24px,3.6vw,44px);line-height:1.08;letter-spacing:-.03em}
+.hero{padding:40px 0 64px}
+label.file{color:var(--soft);font-size:14px}label.file:hover{color:var(--ink)}
+.muted{color:var(--soft);font-size:12px}
+#left{font-size:40px;margin-top:24px}
+@media(min-width:760px){.hero blockquote{margin-left:25%}}
+@media print{:root,body.light,body{--bg:#fff;--ink:#000;--soft:#666;--line:#ccc;--chip:#fff}nav,.noprint{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>Pristine Year 2027</h1><nav id="nav"></nav></header>
+<main id="main"></main>
+<script src="config.js"></script>
+<script>
+const KEY='pristine2027';
+let D={},T={};
+try{D=JSON.parse(localStorage.getItem(KEY))||{};T=JSON.parse(localStorage.getItem(KEY+'t'))||{}}catch(e){}
+let tab='Vision', month=0, week=0;
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const W=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const FOCUS=Array(12).fill('');
+const AREAS=Array.from({length:13},(_,i)=>['Dream '+(i+1),['','','']]);
+const HABITS=Array(8).fill('');
+
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=(k,d='')=>D[k]??d;
+function store(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem(KEY+'t',JSON.stringify(T))}catch(e){alert('This browser is not saving. Use "Download backup".')}}
+function save(...keys){keys.forEach(k=>T[k]=Date.now());store();later()}
+const area=(k,l,d='')=>`<label>${l}<textarea data-k="${k}">${esc(get(k,d))}</textarea></label>`;
+const line=(k,p='',d='',t='text')=>`<input type="${t}" data-k="${k}" placeholder="${p}" aria-label="${p}" value="${esc(get(k,d))}">`;
+const box=(k,l='')=>`<input type="checkbox" data-k="${k}" aria-label="${esc(l)}" ${get(k,false)?'checked':''}>`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const monthSelect=()=>`<select id="msel" class="noprint">${M.map((m,i)=>`<option value="${i}" ${i==month?'selected':''}>${m} 2027</option>`).join('')}</select>`;
+
+function calendar(m){
+ let h=W.map(w=>`<b>${w}</b>`).join('')+'<span></span>'.repeat((new Date(2027,m,1).getDay()+6)%7);
+ for(let d=1;d<=new Date(2027,m+1,0).getDate();d++){
+  const k=iso(new Date(2027,m,d));
+  h+=`<button data-day="${k}" class="${get('day'+k,'')?'note':''}">${d}</button>`;
+ }
+ return `<div class="cal">${h}</div>`;
+}
+function weekStart(i){return new Date(2026,11,28+i*7)}
+
+const V={
+Account:()=>`<div class="card" style="max-width:420px"><h2>Account</h2><p id="status">${esc(status)}</p>${!CFG.url?'':session?'<button id="sync">Sync now</button> <button id="out">Sign out</button>':'<label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="pass" type="password" autocomplete="current-password"></label><p><button id="in">Sign in</button></p>'}</div>`,
+Vision:()=>`<div class="card hero">${get('aff')?`<blockquote>${esc(get('aff'))}</blockquote>`:''}${area('aff','My affirmation')}</div>
+<div class="card">${area('why','Why this matters to me')}${area('enough','What excellence looks like on an ordinary, tired day')}<p class="muted">Every dream stays. Each month one of them leads, while the others need only a small step.</p></div>`,
+Year:()=>`<p class="muted">Tap a date to add a note. Filled dates have one.</p><div class="grid">${M.map((m,i)=>`<div class="card"><h3>${m}</h3>${calendar(i)}</div>`).join('')}</div>`,
+Month:()=>`<div class="card">${monthSelect()}<h2>${M[month]}</h2><label>Leading focus</label>${line('focus'+month,'Focus',FOCUS[month])}${[1,2,3].map(n=>`<div class="row">${box('mg'+month+n,'Goal done')}${line('mgt'+month+n,'Goal '+n)}</div>`).join('')}</div>
+<div class="card">${calendar(month)}</div><div class="card">${area('mwin'+month,'What went well')}${area('mfix'+month,'What I will adjust')}</div>`,
+Week:()=>{const s=weekStart(week),e=new Date(s);e.setDate(e.getDate()+6);const f=d=>d.getDate()+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear();
+return `<div class="card"><div class="row noprint"><button data-w="-1">← Previous</button><button data-w="1">Next →</button></div><h2>${f(s)} – ${f(e)}</h2><label>Top three priorities</label>${[1,2,3].map(n=>`<div class="row">${box('wp'+week+'-'+n,'Priority done')}${line('wpt'+week+'-'+n,'Priority '+n)}</div>`).join('')}</div>
+<div class="card scroll"><h3>Habits</h3><p class="muted">Rename them as you like. Rest days are allowed.</p><table><tr><th></th>${W.map(w=>`<th>${w}</th>`).join('')}</tr>${HABITS.map((h,i)=>`<tr><td>${line('habit'+i,'Habit',h)}</td>${W.map((w,j)=>`<td>${box(`h${week}-${i}-${j}`,h+' '+w)}</td>`).join('')}</tr>`).join('')}</table></div>
+<div class="grid">${W.map((w,j)=>{const d=new Date(s);d.setDate(d.getDate()+j);const k=iso(d);return `<div class="card"><h3>${w} ${d.getDate()}</h3>${area('day'+k,'Shift, plans, notes','')}</div>`}).join('')}</div>`},
+Dreams:()=>`<div class="grid">${AREAS.map(([t,steps],i)=>`<div class="card"><h3>${line('at'+i,'Dream',t)}</h3>${area('vis'+i,'What I want, in detail')}<label>First steps (editable)</label>${steps.map((s,j)=>`<div class="row">${box(`st${i}-${j}`,s)}${line(`stt${i}-${j}`,'Step',s)}</div>`).join('')}${area('more'+i,'Next steps')}</div>`).join('')}</div>`,
+Money:()=>{const rows=['Unused','Food','Transport','Health and beauty','Clothes','Study and courses','Social','Savings','Other'];
+const inc=+get('inc'+month,0),spent=rows.reduce((a,r,i)=>a+(i&&+get(`b${month}-${i}`,0)||0),0);
+return `<div class="card">${monthSelect()}<h2>Budget, RON</h2><label>Income received this month</label>${line('inc'+month,'Income','','number')}${rows.map((r,i)=>!i?'':`<div class="row"><span style="flex:1">${r}</span><span style="width:130px">${line(`b${month}-${i}`,r,'','number')}</span></div>`).join('')}<h3 id="left">Left to assign: ${inc-spent} RON</h3></div>`},
+Blog:()=>`<div class="card"><h2>Blog concept</h2>${area('bname','Name ideas')}${area('breader','Who it is for')}${area('btone','Tone and look')}${area('bfirst','First post ideas')}</div>
+<div class="card"><h2>Blog planner</h2>${area('btheme','Theme and reader')}${M.map((m,i)=>`<div class="row"><span style="width:90px">${m}</span>${line('post'+i,'Post idea')}${box('pub'+i,m+' published')}</div>`).join('')}<p class="muted">Tick the box once published.</p></div>`
+};
+
+function render(){
+ document.body.dataset.t=tab;
+ document.getElementById('nav').innerHTML=Object.keys(V).map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')+'<button id="mode">Light / Dark</button><button id="print">Print</button><button id="exp">Download backup</button><label class="file" style="margin:0;font-size:inherit" tabindex="0">Restore<input type="file" id="imp" accept=".json" hidden></label>';
+ document.getElementById('main').innerHTML=V[tab]();
+}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;D[k]=t.type==='checkbox'?t.checked:t.value;save(k);
+ if(tab==='Money'){let s=0;for(let i=1;i<9;i++)s+=+get(`b${month}-${i}`,0)||0;document.getElementById('left').textContent=`Left to assign: ${(+get('inc'+month,0))-s} RON`}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='msel'){month=+t.value;render()}
+ if(t.id==='imp'&&t.files[0])t.files[0].text().then(x=>{try{const o=JSON.parse(x);if(confirm('Add this backup to the planner, replacing matching entries?')){Object.assign(D,o);save(...Object.keys(o));render()}}catch(err){alert('That file is not a planner backup.')}})});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;render()}
+ else if(b.dataset.w){week=Math.max(0,Math.min(52,week+ +b.dataset.w));render()}
+ else if(b.dataset.day){const d=new Date(b.dataset.day+'T12:00');week=Math.floor(Math.round((d-new Date(2026,11,28,12))/864e5)/7);tab='Week';render();scrollTo(0,0)}
+ else if(b.id==='mode'){D.light=document.body.classList.toggle('light');save('light')}
+ else if(b.id==='print')print();
+ else if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='planner-backup.json';a.click()}});
+const CFG=window.PLANNER_CONFIG||{};
+let session=null,timer,busy=false,status=CFG.url?'Not signed in. Entries stay on this device.':'Sync is not set up yet. Entries stay on this device.';
+try{session=JSON.parse(localStorage.getItem(KEY+'s'))}catch(e){}
+function say(s){status=s;const el=document.getElementById('status');if(el)el.textContent=s}
+function keep(s){session=s;try{s?localStorage.setItem(KEY+'s',JSON.stringify(s)):localStorage.removeItem(KEY+'s')}catch(e){}}
+async function call(path,opt={},token){
+ const r=await fetch(CFG.url+path,{...opt,headers:{apikey:CFG.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}});
+ const x=await r.text();if(!r.ok){const e=new Error(x);e.status=r.status;throw e}return x?JSON.parse(x):null}
+async function auth(type,body){const s=await call('/auth/v1/token?grant_type='+type,{method:'POST',body:JSON.stringify(body)});keep({access:s.access_token,refresh:s.refresh_token,until:Date.now()+(s.expires_in-60)*1000})}
+async function sync(){
+ if(!CFG.url||!session)return false;
+ if(busy){later();return false}
+ busy=true;
+ try{
+  if(Date.now()>session.until)await auth('refresh_token',{refresh_token:session.refresh});
+  const rows=await call('/rest/v1/planner?select=data',{},session.access);
+  const R=rows[0]?.data||{v:{},t:{}};let changed=false;
+  for(const k in R.v)if(!(k in D)||(R.t[k]||0)>(T[k]||0)){if(D[k]!==R.v[k])changed=true;D[k]=R.v[k];T[k]=R.t[k]||0}
+  store();
+  await call('/rest/v1/planner?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({data:{v:D,t:T}})},session.access);
+  say('Synced at '+new Date().toLocaleTimeString());
+  const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  if(changed&&!typing){document.body.classList.toggle('light',!!D.light);render()}
+  return true;
+ }catch(e){say(e.status?'Could not sync. Sign out and in again, or check your Supabase project.':'Offline. Your entries are saved here and will sync later.');return false}
+ finally{busy=false}
+}
+function later(){clearTimeout(timer);timer=setTimeout(sync,1500)}
+document.addEventListener('click',async e=>{const id=e.target.id;
+ if(id==='in'){try{await auth('password',{email:document.getElementById('email').value,password:document.getElementById('pass').value});render();await sync()}catch(x){say('Sign in failed. Check your details and connection.')}}
+ if(id==='sync')sync();
+ if(id==='out'){if(!await sync()){alert('Not signed out: your latest entries have not synced yet. Try again when online.');return}
+  keep(null);D={};T={};store();say('Signed out. This device has been cleared.');render()}});
+addEventListener('online',sync);
+document.addEventListener('visibilitychange',sync);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+
+document.body.classList.toggle('light',!!D.light);
+render();
+sync();
+</script>
+</body>
+</html>
