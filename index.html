@@ -5,65 +5,77 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#201e1e">
+<meta name="theme-color" content="#EDEDED">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pristine Year 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#201e1e;--ink:#f4f3f0;--soft:#8a8786;--line:#413e3e;--chip:#2c2929}
-body.light{--bg:#fcfcfa;--ink:#201e1e;--soft:#8d8a88;--line:#dddbd7;--chip:#eeede9}
+:root{--ink:#2E2E2E;--silver:#C0C0C0;--paper:#EDEDED;--card:#F7F7F7;--field:#FFFFFF;--soft:#5C5C5C;--line:#DCDCDC;--hover:#E2E2E2;--serif:'Instrument Serif',Georgia,serif;--ease:.25s cubic-bezier(.2,.7,.2,1)}
+body.dark{--ink:#F2F2F2;--silver:#6A6A6A;--paper:#222222;--card:#2E2E2E;--field:#383838;--soft:#B5B5B5;--line:#454545;--hover:#404040;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.3 "Helvetica Neue",Helvetica,"Inter",Arial,sans-serif;letter-spacing:-.005em;accent-color:var(--ink)}
-header,main{max-width:1200px;margin:auto;padding:20px}
-header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
-h1,h2,h3,#left{margin:0 0 14px;font-weight:500;letter-spacing:-.02em}
-h1{font-size:14px;margin:0;background:var(--chip);padding:7px 12px}
-h2{font-size:clamp(26px,4vw,40px);line-height:1.05}
-h3{font-size:14px}
-nav{display:flex;flex-wrap:wrap;gap:2px}
-button,.file{font:inherit;line-height:1.3;border:0;border-radius:0;background:var(--chip);color:var(--soft);padding:7px 12px;cursor:pointer}
-button:hover,.file:hover,button.on{color:var(--ink)}
-button.on{text-decoration:underline;text-underline-offset:4px}
-button:focus-visible,.file:focus-within{outline:1px solid var(--ink)}
-.card{border-top:1px solid var(--line);padding:14px 0 36px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px}
-textarea,input,select{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;width:100%}
-select option{background:var(--bg)}
-textarea:focus,input:focus,select:focus{outline:0;border-color:var(--ink)}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;accent-color:var(--ink)}
+header,main{margin-left:104px;padding:32px 3vw 0}
+main{padding-bottom:64px;display:flex;flex-direction:column;gap:20px}
+main>*{width:100%;max-width:1200px}
+h1,h2,h3,#left{font-family:var(--serif);font-weight:400;margin:0 0 12px}
+h1{font-size:clamp(38px,5vw,52px);line-height:1.05;margin:0}
+h2{font-size:30px}h3{font-size:22px}
+nav{position:fixed;left:0;top:0;bottom:0;width:104px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:20px 8px;background:var(--card);border-right:1px solid var(--silver);z-index:5}
+button,.file{font:500 14px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:20px;min-height:40px;padding:0 14px;cursor:pointer;transition:transform var(--ease),box-shadow var(--ease),background-color var(--ease),color var(--ease)}
+button:hover,.file:hover{background:var(--hover);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.10)}
+button:active{transform:none;box-shadow:none}
+button.on,button.solid{background:var(--ink);color:var(--card)}
+.file{display:inline-flex;align-items:center}
+button:focus-visible,.file:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.07);padding:22px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px;align-items:start}
+textarea,input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;transition:border-color var(--ease)}
+textarea:hover,input:hover,select:hover{border-color:var(--silver)}
 ::placeholder{color:var(--soft)}
-textarea{min-height:64px;resize:vertical}
-input[type=checkbox]{appearance:none;width:13px;height:13px;flex:none;padding:0;border:1px solid var(--soft);cursor:pointer}
+textarea{min-height:88px;resize:vertical;line-height:1.6}
+textarea.page{min-height:42vh;font-size:16px}
+input[type=checkbox]{appearance:none;width:18px;height:18px;flex:none;padding:0;border-radius:5px;border:1px solid var(--soft);cursor:pointer}
 input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
-input[type=checkbox]:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 input[type=checkbox]:checked+input{color:var(--soft);text-decoration:line-through}
-label{display:block;color:var(--soft);font-size:12px;margin:14px 0 2px}
-.row{display:flex;gap:10px;align-items:center;margin:4px 0}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+label{display:block;color:var(--soft);font-size:12px;margin:14px 0 4px}
+label.file{color:var(--ink);font-size:14px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.row>input:not([type=checkbox]){flex:1;width:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
 .cal b{font-size:11px;color:var(--soft);font-weight:500}
-.cal button{padding:7px 0;background:transparent;color:var(--ink)}
-.cal button.note{background:var(--ink);color:var(--bg)}
+.cal button{padding:0;min-height:34px;font-weight:400}
+.cal button.note{background:var(--silver)}
+.cal button.today{background:var(--ink);color:var(--card)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid var(--line);padding:4px;text-align:center;font-weight:500;color:var(--soft)}
-td:first-child{text-align:left;min-width:180px}
-td input:not([type=checkbox]){border:0}
-blockquote{margin:0;max-width:24em;font-size:clamp(24px,3.6vw,44px);line-height:1.08;letter-spacing:-.03em}
-.hero{padding:40px 0 64px}
-label.file{color:var(--soft);font-size:14px}label.file:hover{color:var(--ink)}
-.muted{color:var(--soft);font-size:12px}
-#left{font-size:40px;margin-top:24px}
-@media(min-width:760px){.hero blockquote{margin-left:25%}}
-@media print{:root,body.light,body{--bg:#fff;--ink:#000;--soft:#666;--line:#ccc;--chip:#fff}nav,.noprint{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card{break-inside:avoid}}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-weight:500;color:var(--soft)}
+td:first-child{text-align:left;min-width:160px}
+.muted{color:var(--soft);font-size:13px}
+#left{font-size:34px;margin:20px 0 0}
+.past{display:flex;gap:16px;width:100%;text-align:left;align-items:center;border-radius:10px}
+.past span{color:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+@media(max-width:760px){
+ nav{top:auto;right:0;width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--silver);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+ nav button{flex:none}
+ header,main{margin-left:0;padding-left:14px;padding-right:14px}
+ main{padding-bottom:100px}
+ .card{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:hover,.file:hover{transform:none}}
+@media print{body,body.dark{--paper:#fff;--card:#fff;--field:#fff;--ink:#000;--soft:#555;--line:#ccc}nav,.noprint{display:none}header,main{margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
 <body>
-<header><h1>Pristine Year 2027</h1><nav id="nav"></nav></header>
+<header><h1 id="title"></h1></header>
+<nav id="nav" aria-label="Planner sections"></nav>
 <main id="main"></main>
 <script src="config.js"></script>
 <script>
 const KEY='pristine2027';
 let D={},T={};
 try{D=JSON.parse(localStorage.getItem(KEY))||{};T=JSON.parse(localStorage.getItem(KEY+'t'))||{}}catch(e){}
-let tab='Vision', month=0, week=0;
+const now=new Date();
+let tab='Week', month=now.getFullYear()===2027?now.getMonth():0, week=Math.max(0,Math.min(52,Math.floor(Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate(),12)-new Date(2026,11,28,12))/864e5)/7))), day='';
 const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const W=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const FOCUS=Array(12).fill('');
@@ -84,22 +96,29 @@ function calendar(m){
  let h=W.map(w=>`<b>${w}</b>`).join('')+'<span></span>'.repeat((new Date(2027,m,1).getDay()+6)%7);
  for(let d=1;d<=new Date(2027,m+1,0).getDate();d++){
   const k=iso(new Date(2027,m,d));
-  h+=`<button data-day="${k}" class="${get('day'+k,'')?'note':''}">${d}</button>`;
+  h+=`<button data-day="${k}" class="${k===iso(new Date())?'today':get('day'+k,'')?'note':''}">${d}</button>`;
  }
  return `<div class="cal">${h}</div>`;
 }
 function weekStart(i){return new Date(2026,11,28+i*7)}
 
+const nice=(k,o)=>new Date(k+'T12:00').toLocaleDateString('en-GB',o);
+const items=p=>Object.keys(D).filter(k=>k.startsWith(p+'_')&&D[k]).sort();
+const listCard=(p,title,ph)=>`<div class="card"><h2>${title}</h2>${items(p).map(k=>`<div class="row">${p==='td'?box(k+'d','Done'):''}<input type="text" data-item="${k}" aria-label="${title} item" value="${esc(D[k].name)}"><button data-del="${k}" aria-label="Delete">×</button>${p==='pr'?`<input type="text" data-k="${k}n" placeholder="Next step" aria-label="Next step" value="${esc(get(k+'n'))}" style="flex-basis:100%">`:''}</div>`).join('')}<form class="row" data-add="${p}"><input type="text" placeholder="${ph}" aria-label="${ph}" required><button class="solid">Add</button></form></div>`;
 const V={
-Account:()=>`<div class="card" style="max-width:420px"><h2>Account</h2><p id="status">${esc(status)}</p>${!CFG.url?'':session?'<button id="sync">Sync now</button> <button id="out">Sign out</button>':'<label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="pass" type="password" autocomplete="current-password"></label><p><button id="in">Sign in</button></p>'}</div>`,
-Vision:()=>`<div class="card hero">${get('aff')?`<blockquote>${esc(get('aff'))}</blockquote>`:''}${area('aff','My affirmation')}</div>
-<div class="card">${area('why','Why this matters to me')}${area('enough','What excellence looks like on an ordinary, tired day')}<p class="muted">Every dream stays. Each month one of them leads, while the others need only a small step.</p></div>`,
+Account:()=>`<div class="card" style="max-width:420px"><h2>Account</h2><p id="status">${esc(status)}</p>${!CFG.url?'':session?'<button id="sync">Sync now</button> <button id="out">Sign out</button>':'<label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="pass" type="password" autocomplete="current-password"></label><p><button id="in" class="solid">Sign in</button></p>'}</div><div class="card" style="max-width:420px"><h3>Settings</h3><div class="row"><button id="mode">Light / Dark</button><button id="print">Print</button><button id="exp">Download backup</button><label class="file" tabindex="0">Restore<input type="file" id="imp" accept=".json" hidden></label></div></div>`,
+Vision:()=>`<div class="card">${area('aff','My affirmation')}</div>
+<div class="card">${area('why','Why this matters to me')}${area('enough','What excellence looks like on an ordinary, tired day')}</div>`,
+Journal:()=>{if(!day)day=iso(new Date());const past=Object.keys(D).filter(k=>/^j\d{4}-/.test(k)&&String(D[k]).trim()).sort().reverse();
+return `<div class="card"><div class="row"><button data-j="-1" aria-label="Previous day">‹</button><button data-j="0">Today</button><button data-j="1" aria-label="Next day">›</button><input type="date" id="jdate" aria-label="Entry date" value="${day}" style="width:auto;margin-left:auto"></div><h2>${nice(day,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2><textarea class="page" data-k="j${day}" aria-label="Journal entry" placeholder="Write here">${esc(get('j'+day))}</textarea></div>
+<div class="card"><h3>Past entries</h3>${past.map(k=>`<button class="past" data-open="${k.slice(1)}"><b>${nice(k.slice(1),{day:'numeric',month:'short',year:'2-digit'})}</b><span>${esc(String(D[k]).trim().split('\n')[0])}</span></button>`).join('')||'<p class="muted">Your entries will appear here.</p>'}</div>`},
+'To-do':()=>`<div class="grid">${listCard('td','To-do','New task')}${listCard('pr','Projects','New project')}</div>`,
 Year:()=>`<p class="muted">Tap a date to add a note. Filled dates have one.</p><div class="grid">${M.map((m,i)=>`<div class="card"><h3>${m}</h3>${calendar(i)}</div>`).join('')}</div>`,
 Month:()=>`<div class="card">${monthSelect()}<h2>${M[month]}</h2><label>Leading focus</label>${line('focus'+month,'Focus',FOCUS[month])}${[1,2,3].map(n=>`<div class="row">${box('mg'+month+n,'Goal done')}${line('mgt'+month+n,'Goal '+n)}</div>`).join('')}</div>
 <div class="card">${calendar(month)}</div><div class="card">${area('mwin'+month,'What went well')}${area('mfix'+month,'What I will adjust')}</div>`,
 Week:()=>{const s=weekStart(week),e=new Date(s);e.setDate(e.getDate()+6);const f=d=>d.getDate()+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear();
 return `<div class="card"><div class="row noprint"><button data-w="-1">← Previous</button><button data-w="1">Next →</button></div><h2>${f(s)} – ${f(e)}</h2><label>Top three priorities</label>${[1,2,3].map(n=>`<div class="row">${box('wp'+week+'-'+n,'Priority done')}${line('wpt'+week+'-'+n,'Priority '+n)}</div>`).join('')}</div>
-<div class="card scroll"><h3>Habits</h3><p class="muted">Rename them as you like. Rest days are allowed.</p><table><tr><th></th>${W.map(w=>`<th>${w}</th>`).join('')}</tr>${HABITS.map((h,i)=>`<tr><td>${line('habit'+i,'Habit',h)}</td>${W.map((w,j)=>`<td>${box(`h${week}-${i}-${j}`,h+' '+w)}</td>`).join('')}</tr>`).join('')}</table></div>
+<div class="card scroll"><h3>Habits</h3><table><tr><th></th>${W.map(w=>`<th>${w}</th>`).join('')}</tr>${HABITS.map((h,i)=>`<tr><td>${line('habit'+i,'Habit',h)}</td>${W.map((w,j)=>`<td>${box(`h${week}-${i}-${j}`,h+' '+w)}</td>`).join('')}</tr>`).join('')}</table></div>
 <div class="grid">${W.map((w,j)=>{const d=new Date(s);d.setDate(d.getDate()+j);const k=iso(d);return `<div class="card"><h3>${w} ${d.getDate()}</h3>${area('day'+k,'Shift, plans, notes','')}</div>`}).join('')}</div>`},
 Dreams:()=>`<div class="grid">${AREAS.map(([t,steps],i)=>`<div class="card"><h3>${line('at'+i,'Dream',t)}</h3>${area('vis'+i,'What I want, in detail')}<label>First steps (editable)</label>${steps.map((s,j)=>`<div class="row">${box(`st${i}-${j}`,s)}${line(`stt${i}-${j}`,'Step',s)}</div>`).join('')}${area('more'+i,'Next steps')}</div>`).join('')}</div>`,
 Money:()=>{const rows=['Unused','Food','Transport','Health and beauty','Clothes','Study and courses','Social','Savings','Other'];
@@ -111,19 +130,27 @@ Blog:()=>`<div class="card"><h2>Blog concept</h2>${area('bname','Name ideas')}${
 
 function render(){
  document.body.dataset.t=tab;
- document.getElementById('nav').innerHTML=Object.keys(V).map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')+'<button id="mode">Light / Dark</button><button id="print">Print</button><button id="exp">Download backup</button><label class="file" style="margin:0;font-size:inherit" tabindex="0">Restore<input type="file" id="imp" accept=".json" hidden></label>';
+ const order=['Week','To-do','Journal','Month','Year','Vision','Dreams','Money','Blog','Account'];
+ document.getElementById('nav').innerHTML=order.map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}" ${t===tab?'aria-current="page"':''}>${t}</button>`).join('');
+ const h=new Date().getHours();
+ document.getElementById('title').textContent=tab==='Week'?(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Ana':tab;
  document.getElementById('main').innerHTML=V[tab]();
 }
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;D[k]=t.type==='checkbox'?t.checked:t.value;save(k);
+document.addEventListener('submit',e=>{const p=e.target.dataset.add;if(!p)return;e.preventDefault();const name=e.target.querySelector('input').value.trim();if(!name)return;const k=p+'_'+Date.now();D[k]={name};save(k);render()});
+document.addEventListener('input',e=>{const t=e.target,i=t.dataset.item;if(i){D[i]={name:t.value};save(i);return}const k=t.dataset.k;if(!k)return;D[k]=t.type==='checkbox'?t.checked:t.value;save(k);
  if(tab==='Money'){let s=0;for(let i=1;i<9;i++)s+=+get(`b${month}-${i}`,0)||0;document.getElementById('left').textContent=`Left to assign: ${(+get('inc'+month,0))-s} RON`}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='msel'){month=+t.value;render()}
+ if(t.id==='jdate'&&t.value){day=t.value;render()}
  if(t.id==='imp'&&t.files[0])t.files[0].text().then(x=>{try{const o=JSON.parse(x);if(confirm('Add this backup to the planner, replacing matching entries?')){Object.assign(D,o);save(...Object.keys(o));render()}}catch(err){alert('That file is not a planner backup.')}})});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;render()}
+ else if(b.dataset.del){D[b.dataset.del]=null;save(b.dataset.del);render()}
+ else if(b.dataset.open){day=b.dataset.open;render();scrollTo(0,0)}
+ else if(b.dataset.j){const d=new Date((day||iso(new Date()))+'T12:00');d.setDate(d.getDate()+ +b.dataset.j);day=b.dataset.j==='0'?iso(new Date()):iso(d);render()}
  else if(b.dataset.w){week=Math.max(0,Math.min(52,week+ +b.dataset.w));render()}
  else if(b.dataset.day){const d=new Date(b.dataset.day+'T12:00');week=Math.floor(Math.round((d-new Date(2026,11,28,12))/864e5)/7);tab='Week';render();scrollTo(0,0)}
- else if(b.id==='mode'){D.light=document.body.classList.toggle('light');save('light')}
+ else if(b.id==='mode'){D.light=!document.body.classList.toggle('dark');save('light')}
  else if(b.id==='print')print();
  else if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='planner-backup.json';a.click()}});
 const CFG=window.PLANNER_CONFIG||{};
@@ -148,7 +175,7 @@ async function sync(){
   await call('/rest/v1/planner?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({data:{v:D,t:T}})},session.access);
   say('Synced at '+new Date().toLocaleTimeString());
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
-  if(changed&&!typing){document.body.classList.toggle('light',!!D.light);render()}
+  if(changed&&!typing){document.body.classList.toggle('dark',D.light===false);render()}
   return true;
  }catch(e){say(e.status?'Could not sync. Sign out and in again, or check your Supabase project.':'Offline. Your entries are saved here and will sync later.');return false}
  finally{busy=false}
@@ -163,7 +190,7 @@ addEventListener('online',sync);
 document.addEventListener('visibilitychange',sync);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 
-document.body.classList.toggle('light',!!D.light);
+document.body.classList.toggle('dark',D.light===false);
 render();
 sync();
 </script>
