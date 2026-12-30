@@ -5,69 +5,68 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#EDEDED">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pristine Year 2027</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#f7f6f5">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solen Planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Geist:wght@400;500&family=Geist+Mono&display=swap">
 <style>
-:root{--ink:#2E2E2E;--silver:#C0C0C0;--paper:#EDEDED;--card:#F7F7F7;--field:#FFFFFF;--soft:#5C5C5C;--line:#DCDCDC;--hover:#E2E2E2;--serif:'Instrument Serif',Georgia,serif;--ease:.25s cubic-bezier(.2,.7,.2,1)}
-body.dark{--ink:#F2F2F2;--silver:#6A6A6A;--paper:#222222;--card:#2E2E2E;--field:#383838;--soft:#B5B5B5;--line:#454545;--hover:#404040;color-scheme:dark}
+:root{--bg:#f7f6f5;--fg:#171a29;--mute:#63646e;--line:#d8d7d5;--dot:#c4232b;
+ --display:"Tenor Sans",Optima,Candara,sans-serif;--sans:Geist,"Helvetica Neue",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+body.dark{--bg:#10111a;--fg:#eeedea;--mute:#9a9ba6;--line:#30323f;--dot:#ff6b6f;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;accent-color:var(--ink)}
-header,main{margin-left:104px;padding:32px 3vw 0}
-main{padding-bottom:64px;display:flex;flex-direction:column;gap:20px}
-main>*{width:100%;max-width:1200px}
-h1,h2,h3,#left{font-family:var(--serif);font-weight:400;margin:0 0 12px}
-h1{font-size:clamp(38px,5vw,52px);line-height:1.05;margin:0}
-h2{font-size:30px}h3{font-size:22px}
-nav{position:fixed;left:0;top:0;bottom:0;width:104px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:20px 8px;background:var(--card);border-right:1px solid var(--silver);z-index:5}
-button,.file{font:500 14px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:20px;min-height:40px;padding:0 14px;cursor:pointer;transition:transform var(--ease),box-shadow var(--ease),background-color var(--ease),color var(--ease)}
-button:hover,.file:hover{background:var(--hover);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.10)}
-button:active{transform:none;box-shadow:none}
-button.on,button.solid{background:var(--ink);color:var(--card)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--sans);accent-color:var(--fg);padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+header,nav,main{max-width:1040px;margin:0 auto}
+.brand{padding:16px 0 12px;font:400 20px/.95 var(--display);letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.brand span{display:block}
+nav{display:flex;overflow-x:auto;border-block:1px solid var(--fg)}
+h1,h2,h3,#left{font-family:var(--display);font-weight:400;margin:0 0 12px}
+h1{font-size:clamp(40px,10vw,88px);line-height:1.05;text-transform:uppercase;text-align:center;margin:32px 0 4px}
+#date,.muted,label,th,.cal b{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#date{text-align:center;min-height:16px;margin:0 0 24px}
+h2{font-size:30px;text-transform:uppercase}h3{font-size:20px}
+main{display:flex;flex-direction:column;gap:32px}
+main>*{width:100%}
+button,.file{font:500 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:0;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--fg)}
+button.on,button.solid{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+nav button{flex:1 0 auto;border:0;border-left:1px solid var(--line);min-height:52px;font-size:12px}
+nav button:first-child{border-left:0}
 .file{display:inline-flex;align-items:center}
-button:focus-visible,.file:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.card{background:var(--card);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.07);padding:22px;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px;align-items:start}
-textarea,input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;transition:border-color var(--ease)}
-textarea:hover,input:hover,select:hover{border-color:var(--silver)}
-::placeholder{color:var(--soft)}
-textarea{min-height:88px;resize:vertical;line-height:1.6}
-textarea.page{min-height:42vh;font-size:16px}
-input[type=checkbox]{appearance:none;width:18px;height:18px;flex:none;padding:0;border-radius:5px;border:1px solid var(--soft);cursor:pointer}
-input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
-input[type=checkbox]:checked+input{color:var(--soft);text-decoration:line-through}
-label{display:block;color:var(--soft);font-size:12px;margin:14px 0 4px}
-label.file{color:var(--ink);font-size:14px;margin:0}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+button:focus-visible,.file:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--dot);outline-offset:2px}
+.card{border-top:1px solid var(--line);padding-top:20px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:32px;align-items:start}
+textarea,input,select{font:16px var(--sans);color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 2px;width:100%;min-width:0}
+input:hover,textarea:hover,select:hover{border-color:var(--fg)}
+select option{background:var(--bg)}
+::placeholder{color:var(--mute)}
+textarea{min-height:72px;resize:vertical;line-height:1.6}
+textarea.page{min-height:42vh;border:1px solid var(--line);border-radius:6px;padding:16px}
+input[type=checkbox]{appearance:none;width:18px;height:18px;flex:none;padding:0;border:1px solid var(--mute);cursor:pointer}
+input[type=checkbox]:checked{background:var(--fg);border-color:var(--fg)}
+input[type=checkbox]:checked+input{color:var(--mute);text-decoration:line-through}
+label{display:block;margin:16px 0 4px}
+label.file{font:500 13px var(--sans);letter-spacing:.08em;color:var(--fg);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .row>input:not([type=checkbox]){flex:1;width:auto}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-.cal b{font-size:11px;color:var(--soft);font-weight:500}
-.cal button{padding:0;min-height:34px;font-weight:400}
-.cal button.note{background:var(--silver)}
-.cal button.today{background:var(--ink);color:var(--card)}
+.cal button{padding:0;min-height:36px;border:0;border-radius:50%;font:11px var(--mono);letter-spacing:0}
+.cal button.note{color:var(--dot);text-decoration:underline;text-underline-offset:4px}
+.cal button.today{background:var(--dot);color:var(--bg)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-weight:500;color:var(--soft)}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 td:first-child{text-align:left;min-width:160px}
-.muted{color:var(--soft);font-size:13px}
-#left{font-size:34px;margin:20px 0 0}
-.past{display:flex;gap:16px;width:100%;text-align:left;align-items:center;border-radius:10px}
-.past span{color:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-@media(max-width:760px){
- nav{top:auto;right:0;width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--silver);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
- nav button{flex:none}
- header,main{margin-left:0;padding-left:14px;padding-right:14px}
- main{padding-bottom:100px}
- .card{padding:16px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}button:hover,.file:hover{transform:none}}
-@media print{body,body.dark{--paper:#fff;--card:#fff;--field:#fff;--ink:#000;--soft:#555;--line:#ccc}nav,.noprint{display:none}header,main{margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card{break-inside:avoid;box-shadow:none}}
+td input:not([type=checkbox]){border:0}
+#left{font-size:30px;margin:24px 0 0}
+.past{display:flex;gap:16px;width:100%;text-align:left;align-items:center;border:0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-weight:400}
+.past span{color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+@media print{body,body.dark{--bg:#fff;--fg:#000;--mute:#555;--line:#ccc}nav,.noprint{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header><h1 id="title"></h1></header>
+<header><div class="brand"><span>Solen</span><span>Planner</span></div></header>
 <nav id="nav" aria-label="Planner sections"></nav>
+<header><h1 id="title"></h1><p id="date"></p></header>
 <main id="main"></main>
 <script src="config.js"></script>
 <script>
@@ -132,9 +131,11 @@ function render(){
  document.body.dataset.t=tab;
  const order=['Week','To-do','Journal','Month','Year','Vision','Dreams','Money','Blog','Account'];
  document.getElementById('nav').innerHTML=order.map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}" ${t===tab?'aria-current="page"':''}>${t}</button>`).join('');
- const h=new Date().getHours();
- document.getElementById('title').textContent=tab==='Week'?(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Ana':tab;
+ const today=new Date();
+ document.getElementById('title').textContent=tab==='Week'?today.toLocaleDateString('en-GB',{weekday:'long'}):tab;
+ document.getElementById('date').textContent=tab==='Week'?today.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
  document.getElementById('main').innerHTML=V[tab]();
+ const on=document.querySelector('#nav .on'),nav=document.getElementById('nav');nav.scrollLeft=on.offsetLeft-nav.offsetLeft-(nav.clientWidth-on.offsetWidth)/2;
 }
 document.addEventListener('submit',e=>{const p=e.target.dataset.add;if(!p)return;e.preventDefault();const name=e.target.querySelector('input').value.trim();if(!name)return;const k=p+'_'+Date.now();D[k]={name};save(k);render()});
 document.addEventListener('input',e=>{const t=e.target,i=t.dataset.item;if(i){D[i]={name:t.value};save(i);return}const k=t.dataset.k;if(!k)return;D[k]=t.type==='checkbox'?t.checked:t.value;save(k);
