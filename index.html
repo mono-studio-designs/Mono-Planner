@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#f7f6f5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Solen Planner</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Geist:wght@400;500&family=Geist+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Geist:wght@400;500&family=Geist+Mono&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
 <style>
 :root{--bg:#f7f6f5;--fg:#171a29;--mute:#63646e;--line:#d8d7d5;--dot:#c4232b;
- --display:"Tenor Sans",Optima,Candara,sans-serif;--sans:Geist,"Helvetica Neue",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+ --serif:Newsreader,Georgia,serif;--display:"Tenor Sans",Optima,Candara,sans-serif;--sans:Geist,"Helvetica Neue",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 body.dark{--bg:#10111a;--fg:#eeedea;--mute:#9a9ba6;--line:#30323f;--dot:#ff6b6f;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--sans);accent-color:var(--fg);padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -90,6 +90,13 @@ form.row button{border-color:var(--fg)}
 .task{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:6px}
 .task input[type=text]{flex:1;width:auto;border:0}
 .empty{text-align:center;color:var(--mute);padding:14px 0}
+.what,.peek,.empty,input[data-k^=pr_]{font-family:var(--serif);font-style:italic;font-size:17px}
+.track .plus{font:300 24px/1 var(--sans);color:var(--mute);text-align:right}
+.today .track .plus{color:var(--dot)}
+.jday{text-align:center;margin-top:20px}
+.pick{position:relative;margin-bottom:12px}
+.pick::after{content:"";position:absolute;right:6px;top:50%;width:8px;height:8px;border:solid var(--fg);border-width:0 1px 1px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.pick select{appearance:none;-webkit-appearance:none;font:400 30px var(--display);text-transform:uppercase;padding-right:28px}
 </style>
 </head>
 <body>
@@ -103,7 +110,7 @@ const KEY='pristine2027';
 let D={},T={};
 try{D=JSON.parse(localStorage.getItem(KEY))||{};T=JSON.parse(localStorage.getItem(KEY+'t'))||{}}catch(e){}
 const now=new Date();
-let open='', tab='Today', month=now.getFullYear()===2027?now.getMonth():0, week=Math.max(0,Math.min(52,Math.floor(Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate(),12)-new Date(2026,11,28,12))/864e5)/7))), day='';
+let dream=-1, open='', tab='Today', month=now.getFullYear()===2027?now.getMonth():0, week=Math.max(0,Math.min(52,Math.floor(Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate(),12)-new Date(2026,11,28,12))/864e5)/7))), day='';
 const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const W=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const FOCUS=Array(12).fill('');
@@ -118,7 +125,7 @@ const area=(k,l,d='')=>`<label>${l}<textarea data-k="${k}">${esc(get(k,d))}</tex
 const line=(k,p='',d='',t='text')=>`<input type="${t}" data-k="${k}" placeholder="${p}" aria-label="${p}" value="${esc(get(k,d))}">`;
 const box=(k,l='')=>`<input type="checkbox" data-k="${k}" aria-label="${esc(l)}" ${get(k,false)?'checked':''}>`;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const monthSelect=()=>`<select id="msel" class="noprint">${M.map((m,i)=>`<option value="${i}" ${i==month?'selected':''}>${m} 2027</option>`).join('')}</select>`;
+const monthSelect=()=>`<div class="pick"><select id="msel" aria-label="Month">${M.map((m,i)=>`<option value="${i}" ${i==month?'selected':''}>${m} 2027</option>`).join('')}</select></div>`;
 
 function calendar(m){
  let h=W.map(w=>`<b>${w}</b>`).join('')+'<span></span>'.repeat((new Date(2027,m,1).getDay()+6)%7);
@@ -131,32 +138,31 @@ function calendar(m){
 function weekStart(i){return new Date(2026,11,28+i*7)}
 
 const nice=(k,o)=>new Date(k+'T12:00').toLocaleDateString('en-GB',o);
-const items=p=>Object.keys(D).filter(k=>k.startsWith(p+'_')&&D[k]).sort();
+const items=p=>Object.keys(D).filter(k=>k.startsWith(p+'_')&&String(D[k]?.name??'').trim()).sort();
 const listCard=(p,title,ph,none)=>`<section><h2>${title}</h2><ul class="index">${items(p).map(k=>`<li class="task">${p==='td'?box(k+'d','Done'):''}<input type="text" data-item="${k}" aria-label="${title} item" value="${esc(D[k].name)}"><button class="x" data-del="${k}" aria-label="Delete">×</button>${p==='pr'?`<input type="text" data-k="${k}n" placeholder="Next step" aria-label="Next step" value="${esc(get(k+'n'))}" style="flex-basis:100%">`:''}</li>`).join('')||`<li class="empty">${none}</li>`}</ul><form class="row" data-add="${p}"><input type="text" placeholder="${ph}" aria-label="${ph}" required><button>Add</button></form></section>`;
 const curWeek=()=>Math.max(0,Math.min(52,Math.floor(Math.round((new Date(new Date().setHours(12,0,0,0))-new Date(2026,11,28,12))/864e5)/7)));
 function todayView(){
  const s=weekStart(week),e=new Date(s);e.setDate(e.getDate()+6);const short=d=>d.getDate()+' '+M[d.getMonth()].slice(0,3);
  const rows=W.map((w,j)=>{const d=new Date(s);d.setDate(d.getDate()+j);const k=iso(d),note=String(get('day'+k));
   const ev=items('ev').filter(x=>D[x].date===k).sort((a,b)=>(D[a].time||'').localeCompare(D[b].time||''));
-  return `<li class="${k===iso(new Date())?'today':''} ${open===k?'open':''}"><button class="track" data-row="${k}" aria-expanded="${open===k}"><span class="num">${String(d.getDate()).padStart(2,'0')}</span><span class="name">${d.toLocaleDateString('en-GB',{weekday:'long'})}</span><span class="num">${open===k?'–':'+'}</span></button>${ev.map(x=>`<div class="event"><span>${esc(D[x].time)}</span><span class="what">${esc(D[x].name)}</span><button class="x" data-del="${x}" aria-label="Delete ${esc(D[x].name)}">×</button></div>`).join('')}${open===k?`<form class="row" data-ev="${k}"><input type="time" aria-label="Time (optional)"><input type="text" placeholder="What’s happening?" aria-label="Event name" required><button>Add</button></form><textarea data-k="day${k}" aria-label="Notes for this day" placeholder="Notes">${esc(note)}</textarea>`:note?`<p class="peek">${esc(note)}</p>`:''}</li>`}).join('');
- return `<div class="week"><h2>${short(s)} – ${short(e)}</h2><div class="bar"><button data-w="-1">Back</button><button data-w="0" class="solid">This week</button><button data-w="1">Next</button></div><ul class="index">${rows}</ul><button class="add" id="addev">+ Add an event</button></div>
+  return `<li class="${k===iso(new Date())?'today':''} ${open===k?'open':''}"><button class="track" data-row="${k}" aria-expanded="${open===k}"><span class="num">${String(d.getDate()).padStart(2,'0')}</span><span class="name">${d.toLocaleDateString('en-GB',{weekday:'long'})}</span><span class="plus">${open===k?'–':'+'}</span></button>${ev.map(x=>`<div class="event"><span>${esc(D[x].time)}</span><span class="what">${esc(D[x].name)}</span><button class="x" data-del="${x}" aria-label="Delete ${esc(D[x].name)}">×</button></div>`).join('')}${open===k?`<form class="row" data-ev="${k}"><input type="time" aria-label="Time (optional)"><input type="text" placeholder="What’s happening?" aria-label="Event name" required><button>Add</button></form><textarea data-k="day${k}" aria-label="Notes for this day" placeholder="Notes">${esc(note)}</textarea>`:note?`<p class="peek">${esc(note)}</p>`:''}</li>`}).join('');
+ return `<div class="week"><h2>${short(s)} – ${short(e)}</h2><div class="bar"><button data-w="-1">Back</button><button data-w="0" class="solid">This week</button><button data-w="1">Next</button></div><ul class="index">${rows}</ul></div>
 <div class="cols">${listCard('td','To-do','New task','Nothing to do yet. Add your first task below.')}${listCard('pr','Projects','New project','No projects yet.')}</div>`}
 const V={
 Today:todayView,
 Account:()=>`<div class="card" style="max-width:420px"><h2>Account</h2><p id="status">${esc(status)}</p>${!CFG.url?'':session?'<button id="sync">Sync now</button> <button id="out">Sign out</button>':'<label>Email<input id="email" type="email" autocomplete="username"></label><label>Password<input id="pass" type="password" autocomplete="current-password"></label><p><button id="in" class="solid">Sign in</button></p>'}</div><div class="card" style="max-width:420px"><h3>Settings</h3><div class="row"><button id="print">Print</button><button id="exp">Download backup</button><label class="file" tabindex="0">Restore<input type="file" id="imp" accept=".json" hidden></label></div></div>`,
-Vision:()=>`<div class="card">${area('aff','My affirmation')}</div>
-<div class="card">${area('why','Why this matters to me')}${area('enough','What excellence looks like on an ordinary, tired day')}</div>`,
+Vision:()=>`<div class="card">${area('aff','My affirmation')}${area('why','Why this matters to me')}${area('enough','What excellence looks like on an ordinary, tired day')}</div>`,
 Journal:()=>{if(!day)day=iso(new Date());const past=Object.keys(D).filter(k=>/^j\d{4}-/.test(k)&&String(D[k]).trim()).sort().reverse();
-return `<div class="card"><div class="bar"><button data-j="-1">Back</button><button data-j="0" class="solid">Today</button><button data-j="1">Next</button></div><input type="date" id="jdate" aria-label="Entry date" value="${day}" style="width:auto;margin:12px 0"><h2>${nice(day,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2><textarea class="page" data-k="j${day}" aria-label="Journal entry" placeholder="Write here">${esc(get('j'+day))}</textarea></div>
+return `<div class="card"><div class="bar"><button data-j="-1">Back</button><button data-j="0" class="solid">Today</button><button data-j="1">Next</button></div><h2 class="jday">${nice(day,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2><textarea class="page" data-k="j${day}" aria-label="Journal entry" placeholder="Write here">${esc(get('j'+day))}</textarea></div>
 <div class="card"><h3>Past entries</h3>${past.map(k=>`<button class="past" data-open="${k.slice(1)}"><b>${nice(k.slice(1),{day:'numeric',month:'short',year:'2-digit'})}</b><span>${esc(String(D[k]).trim().split('\n')[0])}</span></button>`).join('')||'<p class="muted">Your entries will appear here.</p>'}</div>`},
 Year:()=>`<p class="muted">Tap a date to add a note. Filled dates have one.</p><div class="grid">${M.map((m,i)=>`<div class="card"><h3>${m}</h3>${calendar(i)}</div>`).join('')}</div>`,
-Month:()=>`<div class="card">${monthSelect()}<h2>${M[month]}</h2><label>Leading focus</label>${line('focus'+month,'Focus',FOCUS[month])}${[1,2,3].map(n=>`<div class="row">${box('mg'+month+n,'Goal done')}${line('mgt'+month+n,'Goal '+n)}</div>`).join('')}</div>
+Month:()=>`<div class="card">${monthSelect()}<label>Leading focus</label>${line('focus'+month,'Focus',FOCUS[month])}${[1,2,3].map(n=>`<div class="row">${box('mg'+month+n,'Goal done')}${line('mgt'+month+n,'Goal '+n)}</div>`).join('')}</div>
 <div class="card">${calendar(month)}</div><div class="card">${area('mwin'+month,'What went well')}${area('mfix'+month,'What I will adjust')}</div>`,
 Habits:()=>{const s=weekStart(week),e=new Date(s);e.setDate(e.getDate()+6);const f=d=>d.getDate()+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear();
 return `<div class="card"><div class="row noprint"><button data-w="-1">← Previous</button><button data-w="1">Next →</button></div><h2>${f(s)} – ${f(e)}</h2><label>Top three priorities</label>${[1,2,3].map(n=>`<div class="row">${box('wp'+week+'-'+n,'Priority done')}${line('wpt'+week+'-'+n,'Priority '+n)}</div>`).join('')}</div>
 <div class="card scroll"><h3>Habits</h3><table><tr><th></th>${W.map(w=>`<th>${w}</th>`).join('')}</tr>${HABITS.map((h,i)=>`<tr><td>${line('habit'+i,'Habit',h)}</td>${W.map((w,j)=>`<td>${box(`h${week}-${i}-${j}`,h+' '+w)}</td>`).join('')}</tr>`).join('')}</table></div>
 `},
-Dreams:()=>`<div class="grid">${AREAS.map(([t,steps],i)=>`<div class="card"><h3>${line('at'+i,'Dream',t)}</h3>${area('vis'+i,'What I want, in detail')}<label>First steps (editable)</label>${steps.map((s,j)=>`<div class="row">${box(`st${i}-${j}`,s)}${line(`stt${i}-${j}`,'Step',s)}</div>`).join('')}${area('more'+i,'Next steps')}</div>`).join('')}</div>`,
+Dreams:()=>`<div class="week"><ul class="index">${AREAS.map(([t,steps],i)=>{const on=dream===i;return `<li class="${on?'open':''}"><button class="track" data-dream="${i}" aria-expanded="${on}"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="name">${esc(get('at'+i,t))}</span><span class="plus">${on?'–':'+'}</span></button>${on?`<label>Name${line('at'+i,'Dream',t)}</label>${area('vis'+i,'What I want, in detail')}<label>First steps</label>${steps.map((x,j)=>`<div class="row">${box(`st${i}-${j}`,'Step done')}${line(`stt${i}-${j}`,'Step '+(j+1),x)}</div>`).join('')}${area('more'+i,'Next steps')}`:''}</li>`}).join('')}</ul></div>`,
 Money:()=>{const rows=['Unused','Food','Transport','Health and beauty','Clothes','Study and courses','Social','Savings','Other'];
 const inc=+get('inc'+month,0),spent=rows.reduce((a,r,i)=>a+(i&&+get(`b${month}-${i}`,0)||0),0);
 return `<div class="card">${monthSelect()}<h2>Budget, RON</h2><label>Income received this month</label>${line('inc'+month,'Income','','number')}${rows.map((r,i)=>!i?'':`<div class="row"><span style="flex:1">${r}</span><span style="width:130px">${line(`b${month}-${i}`,r,'','number')}</span></div>`).join('')}<h3 id="left">Left to assign: ${inc-spent} RON</h3></div>`},
@@ -180,7 +186,6 @@ document.addEventListener('input',e=>{const t=e.target,i=t.dataset.item;if(i){D[
  if(tab==='Money'){let s=0;for(let i=1;i<9;i++)s+=+get(`b${month}-${i}`,0)||0;document.getElementById('left').textContent=`Left to assign: ${(+get('inc'+month,0))-s} RON`}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='msel'){month=+t.value;render()}
- if(t.id==='jdate'&&t.value){day=t.value;render()}
  if(t.id==='imp'&&t.files[0])t.files[0].text().then(x=>{try{const o=JSON.parse(x);if(confirm('Add this backup to the planner, replacing matching entries?')){Object.assign(D,o);save(...Object.keys(o));render()}}catch(err){alert('That file is not a planner backup.')}})});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;render()}
@@ -188,8 +193,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.open){day=b.dataset.open;render();scrollTo(0,0)}
  else if(b.dataset.j){const d=new Date((day||iso(new Date()))+'T12:00');d.setDate(d.getDate()+ +b.dataset.j);day=b.dataset.j==='0'?iso(new Date()):iso(d);render()}
  else if(b.dataset.w){week=b.dataset.w==='0'?curWeek():Math.max(0,Math.min(52,week+ +b.dataset.w));open='';render()}
+ else if(b.dataset.dream){dream=dream===+b.dataset.dream?-1:+b.dataset.dream;render()}
  else if(b.dataset.row){open=open===b.dataset.row?'':b.dataset.row;render()}
- else if(b.id==='addev'){const s=weekStart(week),t=iso(new Date()),days=W.map((w,j)=>{const d=new Date(s);d.setDate(d.getDate()+j);return iso(d)});open=days.includes(t)?t:days[0];render();document.querySelector('[data-ev] input[type=text]').focus()}
  else if(b.dataset.day){const d=new Date(b.dataset.day+'T12:00');week=Math.floor(Math.round((d-new Date(2026,11,28,12))/864e5)/7);open=b.dataset.day;tab='Today';render();scrollTo(0,0)}
  else if(b.id==='mode'){D.light=!document.body.classList.toggle('dark');save('light')}
  else if(b.id==='print')print();
